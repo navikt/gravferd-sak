@@ -26,4 +26,9 @@ class FakeConfig {
     @Primary
     @Profile("mock-oppgave")
     fun fakeOppgaveService(): FakeOppgaveService = FakeOppgaveService()
+
+    @Bean
+    @Primary
+    @Profile("mock-pdl")
+    fun fakePdlService(): FakePdlService = FakePdlService()
 }
