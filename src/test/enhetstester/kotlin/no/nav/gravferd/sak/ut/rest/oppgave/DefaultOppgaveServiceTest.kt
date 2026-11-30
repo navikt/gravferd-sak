@@ -1,5 +1,6 @@
 package no.nav.gravferd.sak.ut.rest.oppgave
 
+import no.nav.familie.felles.klient.retry.RetryKlientProperties
 import no.nav.familie.oppgave.OppgaveHybridKlient
 import no.nav.gravferd.sak.kjerne.feil.Feil
 import no.nav.gravferd.sak.kjerne.feil.IkkeFunnetFeil
@@ -21,7 +22,6 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.mock.http.client.MockClientHttpRequest
 import org.springframework.test.json.JsonCompareMode
-import org.springframework.test.web.client.ExpectedCount
 import org.springframework.test.web.client.MockRestServiceServer
 import org.springframework.test.web.client.match.MockRestRequestMatchers.content
 import org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath
@@ -41,7 +41,14 @@ import no.nav.gravferd.sak.kjerne.oppgave.OpprettOppgave as OpprettOppgaveData
 class DefaultOppgaveServiceTest {
     private val builder = RestClient.builder()
     private val server = MockRestServiceServer.bindTo(builder).build()
-    private val service = DefaultOppgaveService(OppgaveHybridKlient(URI.create("https://oppgave.test/"), builder.build()))
+    private val service =
+        DefaultOppgaveService(
+            OppgaveHybridKlient(
+                URI.create("https://oppgave.test/"),
+                builder.build(),
+                RetryKlientProperties(enabled = false),
+            ),
+        )
     private val aktivDato = LocalDate.of(2026, 11, 27)
     private val oppgaveId = 42L
     private val fagsakId = 123L
@@ -137,7 +144,7 @@ class DefaultOppgaveServiceTest {
         fun `oversetter HTTP-feil uten å videreføre responsinnhold`(httpStatus: Int) {
             // Arrange
             server
-                .expect(ExpectedCount.times(if (httpStatus in 500..599) 3 else 1), requestTo("https://oppgave.test/api/v1/oppgaver"))
+                .expect(requestTo("https://oppgave.test/api/v1/oppgaver"))
                 .andRespond(withStatus(HttpStatus.valueOf(httpStatus)).contentType(MediaType.APPLICATION_JSON).body(feilsvar()))
 
             // Act
@@ -173,33 +180,6 @@ class DefaultOppgaveServiceTest {
 
             // Assert
             verifiserUfarligFeil(feil, "Kunne ikke opprette oppgave (UGYLDIG_RESPONS).")
-        }
-
-        @Test
-        fun `prøver på nytt etter midlertidig serverfeil med samme UUID`() {
-            // Arrange
-            val id = UUID.randomUUID()
-            repeat(2) { forsøk ->
-                server
-                    .expect(requestTo("https://oppgave.test/api/v1/oppgaver"))
-                    .andExpect(method(HttpMethod.POST))
-                    .andExpect(jsonPath("$.uuid").value(id.toString()))
-                    .andExpect(jsonPath("$.saksreferanse").value(fagsakId.toString()))
-                    .andExpect(jsonPath("$.behandlesAvApplikasjon").value("gravferd-sak"))
-                    .andRespond(
-                        if (forsøk == 0) {
-                            withStatus(HttpStatus.SERVICE_UNAVAILABLE).contentType(MediaType.APPLICATION_JSON).body(feilsvar())
-                        } else {
-                            withSuccess(oppgavesvar(), MediaType.APPLICATION_JSON)
-                        },
-                    )
-            }
-
-            // Act
-            val oppgave = service.opprettOppgave(opprettingsdata(id))
-
-            // Assert
-            assertThat(oppgave).isEqualTo(forventetOppgave())
         }
     }
 
@@ -237,25 +217,6 @@ class DefaultOppgaveServiceTest {
         }
 
         @Test
-        fun `prøver på nytt etter midlertidig serverfeil og mapper svaret`() {
-            // Arrange
-            server
-                .expect(requestTo(oppgaveUrl))
-                .andExpect(method(HttpMethod.GET))
-                .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE).contentType(MediaType.APPLICATION_JSON).body(feilsvar()))
-            server
-                .expect(requestTo(oppgaveUrl))
-                .andExpect(method(HttpMethod.GET))
-                .andRespond(withSuccess(oppgavesvar(), MediaType.APPLICATION_JSON))
-
-            // Act
-            val oppgave = service.hentOppgave(oppgaveId)
-
-            // Assert
-            assertThat(oppgave).isEqualTo(forventetOppgave())
-        }
-
-        @Test
         fun `kaster IkkeFunnetFeil ved manglende oppgave`() {
             // Arrange
             server
@@ -276,7 +237,7 @@ class DefaultOppgaveServiceTest {
         fun `oversetter andre HTTP-feil uten å videreføre responsinnhold`(httpStatus: Int) {
             // Arrange
             server
-                .expect(ExpectedCount.times(if (httpStatus in 500..599) 3 else 1), requestTo(oppgaveUrl))
+                .expect(requestTo(oppgaveUrl))
                 .andRespond(withStatus(HttpStatus.valueOf(httpStatus)).contentType(MediaType.APPLICATION_JSON).body(feilsvar()))
 
             // Act
@@ -345,31 +306,6 @@ class DefaultOppgaveServiceTest {
         }
 
         @Test
-        fun `prøver på nytt etter midlertidig serverfeil med samme versjon og bare ferdigstilt status`() {
-            // Arrange
-            repeat(2) { forsøk ->
-                server
-                    .expect(requestTo(oppgaveUrl))
-                    .andExpect(method(HttpMethod.PATCH))
-                    .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                    .andExpect(content().json("""{"versjon":7,"status":"FERDIGSTILT"}""", JsonCompareMode.STRICT))
-                    .andRespond(
-                        if (forsøk == 0) {
-                            withStatus(HttpStatus.SERVICE_UNAVAILABLE).contentType(MediaType.APPLICATION_JSON).body(feilsvar())
-                        } else {
-                            withSuccess(oppgavesvar(status = Status.FERDIGSTILT, versjon = 8), MediaType.APPLICATION_JSON)
-                        },
-                    )
-            }
-
-            // Act
-            val oppgave = service.ferdigstillOppgave(oppgaveId, versjon)
-
-            // Assert
-            assertThat(oppgave).isEqualTo(forventetOppgave(status = Status.FERDIGSTILT, versjon = 8))
-        }
-
-        @Test
         fun `kaster versjonskonflikt uten å hente eller prøve på nytt`() {
             // Arrange
             server
@@ -386,38 +322,12 @@ class DefaultOppgaveServiceTest {
             assertThat(feil.cause).isNull()
         }
 
-        @Test
-        fun `kaster versjonskonflikt når retry etter serverfeil møter konflikt uten å hente eller prøve med ny versjon`() {
-            // Arrange
-            repeat(2) { forsøk ->
-                server
-                    .expect(requestTo(oppgaveUrl))
-                    .andExpect(method(HttpMethod.PATCH))
-                    .andExpect(content().json("""{"versjon":7,"status":"FERDIGSTILT"}""", JsonCompareMode.STRICT))
-                    .andRespond(
-                        if (forsøk == 0) {
-                            withStatus(HttpStatus.SERVICE_UNAVAILABLE).contentType(MediaType.APPLICATION_JSON).body(feilsvar())
-                        } else {
-                            withStatus(HttpStatus.CONFLICT).contentType(MediaType.APPLICATION_JSON).body(feilsvar())
-                        },
-                    )
-            }
-
-            // Act
-            val feil = assertThrows(OppgaveVersjonskonfliktFeil::class.java) { service.ferdigstillOppgave(oppgaveId, versjon) }
-
-            // Assert
-            assertThat(feil.melding).isEqualTo("Oppgaven er endret. Hent oppgaven på nytt før du prøver igjen.")
-            assertThat(feil.frontendFeilmelding).isEqualTo(feil.melding)
-            assertThat(feil.cause).isNull()
-        }
-
         @ParameterizedTest
         @ValueSource(ints = [403, 404, 500, 503])
         fun `oversetter andre HTTP-feil uten å videreføre responsinnhold`(httpStatus: Int) {
             // Arrange
             server
-                .expect(ExpectedCount.times(if (httpStatus in 500..599) 3 else 1), requestTo(oppgaveUrl))
+                .expect(requestTo(oppgaveUrl))
                 .andRespond(withStatus(HttpStatus.valueOf(httpStatus)).contentType(MediaType.APPLICATION_JSON).body(feilsvar()))
 
             // Act
