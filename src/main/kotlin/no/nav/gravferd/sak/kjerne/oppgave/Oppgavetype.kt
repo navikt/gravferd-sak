@@ -6,5 +6,4 @@ enum class Oppgavetype(
     BehandleSak("BEH_SAK"),
     GodkjenneVedtak("GOD_VED"),
     BehandleUnderkjentVedtak("BEH_UND_VED"),
-    Journalføring("JFR"),
 }
