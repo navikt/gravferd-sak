@@ -33,11 +33,13 @@ class DefaultOppgaveService(
                         oppgaveHybridKlient.opprettOppgave(
                             OpprettOppgaveRequest(
                                 uuid = oppgave.id,
+                                saksreferanse = oppgave.fagsakId.toString(),
                                 aktivDato = oppgave.aktivDato,
                                 oppgavetype = oppgave.oppgavetype.verdi,
                                 tildeltEnhetsnr = oppgave.behandlendeEnhet.enhetsnr,
                                 prioritet = Prioritet.NORM,
                                 tema = "GRA",
+                                behandlesAvApplikasjon = "gravferd-sak",
                             ),
                         )
                     },

@@ -44,6 +44,7 @@ class DefaultOppgaveServiceTest {
     private val service = DefaultOppgaveService(OppgaveHybridKlient(URI.create("https://oppgave.test/"), builder.build()))
     private val aktivDato = LocalDate.of(2026, 11, 27)
     private val oppgaveId = 42L
+    private val fagsakId = 123L
     private val versjon = 7
     private val oppgaveUrl = "https://oppgave.test/api/v1/oppgaver/$oppgaveId"
 
@@ -67,6 +68,8 @@ class DefaultOppgaveServiceTest {
                 .andExpect(jsonPath("$.tildeltEnhetsnr").value("4812"))
                 .andExpect(jsonPath("$.prioritet").value("NORM"))
                 .andExpect(jsonPath("$.tema").value("GRA"))
+                .andExpect(jsonPath("$.saksreferanse").value(fagsakId.toString()))
+                .andExpect(jsonPath("$.behandlesAvApplikasjon").value("gravferd-sak"))
                 .andExpect { request ->
                     val body = JsonMapper.builder().build().readTree((request as MockClientHttpRequest).bodyAsString)
                     assertThat(body.get("uuid").asString()).isEqualTo(id.toString())
@@ -90,6 +93,24 @@ class DefaultOppgaveServiceTest {
 
             // Act
             service.opprettOppgave(opprettingsdata(UUID.randomUUID(), oppgavetype = oppgavetype))
+
+            // Assert
+            server.verify()
+        }
+
+        @ParameterizedTest
+        @ValueSource(longs = [123L, 9_876_543_210L])
+        fun `sender fagsakens id som saksreferanse i tekstformat`(fagsakId: Long) {
+            // Arrange
+            val opprettOppgave = opprettingsdata(UUID.randomUUID(), fagsakId = fagsakId)
+            server
+                .expect(requestTo("https://oppgave.test/api/v1/oppgaver"))
+                .andExpect(jsonPath("$.saksreferanse").value(fagsakId.toString()))
+                .andExpect(jsonPath("$.behandlesAvApplikasjon").value("gravferd-sak"))
+                .andRespond(withSuccess(oppgavesvar(), MediaType.APPLICATION_JSON))
+
+            // Act
+            service.opprettOppgave(opprettOppgave)
 
             // Assert
             server.verify()
@@ -163,6 +184,8 @@ class DefaultOppgaveServiceTest {
                     .expect(requestTo("https://oppgave.test/api/v1/oppgaver"))
                     .andExpect(method(HttpMethod.POST))
                     .andExpect(jsonPath("$.uuid").value(id.toString()))
+                    .andExpect(jsonPath("$.saksreferanse").value(fagsakId.toString()))
+                    .andExpect(jsonPath("$.behandlesAvApplikasjon").value("gravferd-sak"))
                     .andRespond(
                         if (forsøk == 0) {
                             withStatus(HttpStatus.SERVICE_UNAVAILABLE).contentType(MediaType.APPLICATION_JSON).body(feilsvar())
@@ -433,7 +456,15 @@ class DefaultOppgaveServiceTest {
         id: UUID,
         oppgavetype: Oppgavetype = Oppgavetype.BehandleSak,
         enhet: BehandlendeEnhet = BehandlendeEnhet.Bergen,
-    ): OpprettOppgaveData = OpprettOppgaveData(id = id, oppgavetype = oppgavetype, behandlendeEnhet = enhet, aktivDato = aktivDato)
+        fagsakId: Long = this.fagsakId,
+    ): OpprettOppgaveData =
+        OpprettOppgaveData(
+            id = id,
+            fagsakId = fagsakId,
+            oppgavetype = oppgavetype,
+            behandlendeEnhet = enhet,
+            aktivDato = aktivDato,
+        )
 
     private fun oppgavesvar(
         status: Status = Status.OPPRETTET,
