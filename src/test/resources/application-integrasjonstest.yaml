@@ -16,6 +16,13 @@ rolle:
 unleash:
   enabled: false
 
+familie:
+  felles:
+    klient:
+      oppgave:
+        url: http://localhost/oppgave/
+        scope: api://test.test.oppgave/.default
+
 NAIS_APP_NAME: gravferd-sak
 UNLEASH_SERVER_API_URL: http://localhost/unleash/api/
 UNLEASH_SERVER_API_TOKEN: dummy-token
