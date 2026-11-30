@@ -74,6 +74,7 @@ spec:
           cluster: dev-gcp
       external:
         - host: gravferd-unleash-api.nav.cloud.nais.io
+        - host: oppgave.intern.dev.nav.no
   replicas:
     min: 1
     max: 1

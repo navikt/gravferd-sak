@@ -3,6 +3,7 @@ spring:
     url: ${DB_JDBC_URL}
 
 prosessering.rolle: "928636f4-fd0d-4149-978e-a6fb68bb19de" # 0000-GA-STDAPPS
+familie.felles.klient.miljo: preprod
 
 rolle:
   veileder: "0faf8545-bd93-4bef-9c6e-9f97ea9ad9f1" # 0000-CA-Gravferd-Veileder

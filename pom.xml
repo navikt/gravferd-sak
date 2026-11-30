@@ -23,7 +23,7 @@
         <revision>1</revision>
         <sha1/>
         <changelist>-SNAPSHOT</changelist>
-        <felles.version>4.20261026180911_c3ff6d9</felles.version>
+        <felles.version>4.20261127164752_2baa611</felles.version>
         <prosessering.version>2.20261102130928_50eba5f</prosessering.version>
         <felles-kontrakter.version>4.0_20261122100524_f432e73</felles-kontrakter.version>
         <logstash-logback-encoder.version>9.0</logstash-logback-encoder.version>
@@ -150,6 +150,10 @@
         <dependency>
             <groupId>no.nav.familie.felles</groupId>
             <artifactId>metrikker</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>no.nav.familie.felles</groupId>
+            <artifactId>oppgave-klient</artifactId>
         </dependency>
         <dependency>
             <groupId>no.nav.familie</groupId>
@@ -380,7 +384,9 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Xshare:off -Dslf4j.internal.verbosity=ERROR</argLine>
+                    <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Xshare:off
+                        -Dslf4j.internal.verbosity=ERROR
+                    </argLine>
                     <properties>
                         <configurationParameters>
                             junit.jupiter.execution.parallel.enabled=true

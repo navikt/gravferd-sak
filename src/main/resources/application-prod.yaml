@@ -2,6 +2,8 @@ spring:
   datasource:
     url: ${DB_JDBC_URL}
 
+familie.felles.klient.miljo: prod
+
 rolle:
   veileder: "" #TODO
   saksbehandler: "" #TODO
