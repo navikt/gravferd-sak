@@ -5,6 +5,8 @@ import no.nav.familie.oppgave.OppgaveHybridKlient
 import no.nav.gravferd.sak.kjerne.feil.Feil
 import no.nav.gravferd.sak.kjerne.feil.IkkeFunnetFeil
 import no.nav.gravferd.sak.kjerne.oppgave.BehandlendeEnhet
+import no.nav.gravferd.sak.kjerne.oppgave.Behandlingstema
+import no.nav.gravferd.sak.kjerne.oppgave.Behandlingstype
 import no.nav.gravferd.sak.kjerne.oppgave.Oppgave
 import no.nav.gravferd.sak.kjerne.oppgave.OppgaveVersjonskonfliktFeil
 import no.nav.gravferd.sak.kjerne.oppgave.Oppgavetype
@@ -75,6 +77,8 @@ class DefaultOppgaveServiceTest {
                 .andExpect(jsonPath("$.tildeltEnhetsnr").value("4812"))
                 .andExpect(jsonPath("$.prioritet").value("NORM"))
                 .andExpect(jsonPath("$.tema").value("GRA"))
+                .andExpect(jsonPath("$.behandlingstema").value("ab0155"))
+                .andExpect(jsonPath("$.behandlingstype").value("ae0118"))
                 .andExpect(jsonPath("$.saksreferanse").value(fagsakId.toString()))
                 .andExpect(jsonPath("$.behandlesAvApplikasjon").value("gravferd-sak"))
                 .andExpect { request ->
@@ -118,6 +122,38 @@ class DefaultOppgaveServiceTest {
 
             // Act
             service.opprettOppgave(opprettOppgave)
+
+            // Assert
+            server.verify()
+        }
+
+        @ParameterizedTest
+        @EnumSource(Behandlingstema::class)
+        fun `sender koden til valgt behandlingstema`(behandlingstema: Behandlingstema) {
+            // Arrange
+            server
+                .expect(requestTo("https://oppgave.test/api/v1/oppgaver"))
+                .andExpect(jsonPath("$.behandlingstema").value(behandlingstema.verdi))
+                .andRespond(withSuccess(oppgavesvar(), MediaType.APPLICATION_JSON))
+
+            // Act
+            service.opprettOppgave(opprettingsdata(UUID.randomUUID(), behandlingstema = behandlingstema))
+
+            // Assert
+            server.verify()
+        }
+
+        @ParameterizedTest
+        @EnumSource(Behandlingstype::class)
+        fun `sender koden til valgt behandlingstype`(behandlingstype: Behandlingstype) {
+            // Arrange
+            server
+                .expect(requestTo("https://oppgave.test/api/v1/oppgaver"))
+                .andExpect(jsonPath("$.behandlingstype").value(behandlingstype.verdi))
+                .andRespond(withSuccess(oppgavesvar(), MediaType.APPLICATION_JSON))
+
+            // Act
+            service.opprettOppgave(opprettingsdata(UUID.randomUUID(), behandlingstype = behandlingstype))
 
             // Assert
             server.verify()
@@ -367,12 +403,16 @@ class DefaultOppgaveServiceTest {
         oppgavetype: Oppgavetype = Oppgavetype.BehandleSak,
         enhet: BehandlendeEnhet = BehandlendeEnhet.Bergen,
         fagsakId: Long = this.fagsakId,
+        behandlingstema: Behandlingstema = Behandlingstema.Gravferdstønad,
+        behandlingstype: Behandlingstype = Behandlingstype.Nasjonal,
     ): OpprettOppgaveData =
         OpprettOppgaveData(
             id = id,
             fagsakId = fagsakId,
             oppgavetype = oppgavetype,
             behandlendeEnhet = enhet,
+            behandlingstema = behandlingstema,
+            behandlingstype = behandlingstype,
             aktivDato = aktivDato,
         )
 

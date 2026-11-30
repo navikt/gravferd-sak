@@ -33,6 +33,8 @@ class DefaultOppgaveService(
                         tildeltEnhetsnr = oppgave.behandlendeEnhet.enhetsnr,
                         prioritet = Prioritet.NORM,
                         tema = "GRA",
+                        behandlingstema = oppgave.behandlingstema.verdi,
+                        behandlingstype = oppgave.behandlingstype.verdi,
                         behandlesAvApplikasjon = "gravferd-sak",
                     ),
                 )

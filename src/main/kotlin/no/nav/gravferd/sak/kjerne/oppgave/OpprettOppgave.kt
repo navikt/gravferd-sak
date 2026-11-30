@@ -8,5 +8,7 @@ data class OpprettOppgave(
     val fagsakId: Long,
     val oppgavetype: Oppgavetype,
     val behandlendeEnhet: BehandlendeEnhet,
+    val behandlingstema: Behandlingstema,
+    val behandlingstype: Behandlingstype,
     val aktivDato: LocalDate,
 )
