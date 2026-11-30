@@ -14,26 +14,33 @@ import no.nav.gravferd.sak.kjerne.oppgave.OppgaveService
 import no.nav.gravferd.sak.kjerne.oppgave.OppgaveVersjonskonfliktFeil
 import no.nav.gravferd.sak.kjerne.oppgave.OpprettOppgave
 import no.nav.gravferd.sak.kjerne.oppgave.Status
+import org.springframework.core.retry.RetryTemplate
 import org.springframework.stereotype.Component
-import java.util.UUID
+import java.util.function.Supplier
 import no.nav.familie.oppgave.modell.Oppgave as OppgaveDto
 
 @Component
 class DefaultOppgaveService(
     private val oppgaveHybridKlient: OppgaveHybridKlient,
 ) : OppgaveService {
+    private val oppgaveRetryTemplate = RetryTemplate(oppgaveRetryPolicy)
+
     override fun opprettOppgave(oppgave: OpprettOppgave): Oppgave {
         val opprettetOppgave =
             try {
-                oppgaveHybridKlient.opprettOppgave(
-                    OpprettOppgaveRequest(
-                        aktivDato = oppgave.aktivDato,
-                        oppgavetype = oppgave.oppgavetype.verdi,
-                        tildeltEnhetsnr = oppgave.behandlendeEnhet.enhetsnr,
-                        prioritet = Prioritet.NORM,
-                        tema = "GRA",
-                        uuid = UUID.randomUUID(),
-                    ),
+                oppgaveRetryTemplate.invoke(
+                    Supplier {
+                        oppgaveHybridKlient.opprettOppgave(
+                            OpprettOppgaveRequest(
+                                uuid = oppgave.id,
+                                aktivDato = oppgave.aktivDato,
+                                oppgavetype = oppgave.oppgavetype.verdi,
+                                tildeltEnhetsnr = oppgave.behandlendeEnhet.enhetsnr,
+                                prioritet = Prioritet.NORM,
+                                tema = "GRA",
+                            ),
+                        )
+                    },
                 )
             } catch (exception: OppgaveException) {
                 throw operasjonsFeil("opprette", exception)
@@ -45,7 +52,7 @@ class DefaultOppgaveService(
     override fun hentOppgave(oppgaveId: Long): Oppgave {
         val oppgave =
             try {
-                oppgaveHybridKlient.hentOppgave(oppgaveId)
+                oppgaveRetryTemplate.invoke(Supplier { oppgaveHybridKlient.hentOppgave(oppgaveId) })
             } catch (exception: OppgaveException) {
                 if (exception.httpStatus == 404) {
                     throw IkkeFunnetFeil("Oppgaven finnes ikke.")
@@ -62,12 +69,16 @@ class DefaultOppgaveService(
     ): Oppgave {
         val oppdatertOppgave =
             try {
-                oppgaveHybridKlient.patchOppgave(
-                    oppgaveId,
-                    PatchOppgaveRequest(
-                        versjon = versjon,
-                        status = PatchFelt.Verdi(Oppgavestatus.FERDIGSTILT),
-                    ),
+                oppgaveRetryTemplate.invoke(
+                    Supplier {
+                        oppgaveHybridKlient.patchOppgave(
+                            oppgaveId,
+                            PatchOppgaveRequest(
+                                versjon = versjon,
+                                status = PatchFelt.Verdi(Oppgavestatus.FERDIGSTILT),
+                            ),
+                        )
+                    },
                 )
             } catch (exception: OppgaveException) {
                 if (exception.httpStatus == 409) {

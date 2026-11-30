@@ -1,5 +1,6 @@
 package no.nav.gravferd.sak.fake
 
+import no.nav.gravferd.sak.kjerne.feil.Feil
 import no.nav.gravferd.sak.kjerne.feil.IkkeFunnetFeil
 import no.nav.gravferd.sak.kjerne.oppgave.Oppgave
 import no.nav.gravferd.sak.kjerne.oppgave.OppgaveService
@@ -33,7 +34,7 @@ class FakeOppgaveService : OppgaveService {
         oppgaveId: Long,
         versjon: Int,
     ): Oppgave {
-        val oppgave = hentOppgave(oppgaveId)
+        val oppgave = oppgaver.get()[oppgaveId] ?: throw Feil("Oppgave med id $oppgaveId ikke funnet.")
         if (oppgave.versjon != versjon) {
             throw OppgaveVersjonskonfliktFeil()
         }
