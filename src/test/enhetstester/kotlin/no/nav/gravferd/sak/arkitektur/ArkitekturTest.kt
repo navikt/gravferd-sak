@@ -85,6 +85,17 @@ class ArkitekturTest {
             .check(klasser)
     }
 
+    @Test
+    fun `bare oppgave-adapter avhenger av oppgave-klient`() {
+        noClasses()
+            .that()
+            .resideOutsideOfPackages("$ROT.ut.rest.oppgave..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage("no.nav.familie.oppgave..")
+            .check(klasser)
+    }
+
     private companion object {
         const val ROT = "no.nav.gravferd.sak"
 
@@ -99,7 +110,13 @@ class ArkitekturTest {
                             it.targetOwner.isEquivalentTo(TilgangService::class.java) &&
                                 it.name == TilgangService::validerHarTilgangTilHandling.name
                         }
-                    events.add(SimpleConditionEvent(metode, kallerSjekk, "${metode.fullName} kaller ikke tilgangssjekken"))
+                    events.add(
+                        SimpleConditionEvent(
+                            metode,
+                            kallerSjekk,
+                            "${metode.fullName} kaller ikke tilgangssjekken",
+                        ),
+                    )
                 }
             }
 
