@@ -22,6 +22,9 @@ familie:
       oppgave:
         url: http://localhost/oppgave/
         scope: api://test.test.oppgave/.default
+      pdl:
+        url: http://localhost/pdl
+        scope: api://test.test.pdl/.default
 
 NAIS_APP_NAME: gravferd-sak
 UNLEASH_SERVER_API_URL: http://localhost/unleash/api/
