@@ -2,7 +2,7 @@ spring:
   datasource:
     url: ${DB_JDBC_URL}
 
-prosessering.rolle: "928636f4-fd0d-4149-978e-a6fb68bb19de" # 0000-GA-STDAPPS
+prosessering.rolle: "d1afa9c1-cf0c-4bb4-bc78-7f508f87397b" # 0000-CA-Gravferd-Forvalter
 familie.felles.klient.miljo: preprod
 
 rolle:
