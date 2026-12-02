@@ -65,6 +65,7 @@ spec:
     inbound:
       rules:
         - application: gravferd-sak-frontend
+        - application: gravferd-prosessering
     outbound:
       rules:
         - application: logging
