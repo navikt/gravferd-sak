@@ -2,8 +2,8 @@ package no.nav.gravferd.sak.ut.rest.oppgave
 
 import no.nav.familie.felles.klient.retry.RetryKlientProperties
 import no.nav.familie.oppgave.OppgaveHybridKlient
-import no.nav.gravferd.sak.kjerne.feil.Feil
-import no.nav.gravferd.sak.kjerne.feil.IkkeFunnetFeil
+import no.nav.gravferd.sak.common.feil.Feil
+import no.nav.gravferd.sak.common.feil.IkkeFunnetFeil
 import no.nav.gravferd.sak.kjerne.oppgave.BehandlendeEnhet
 import no.nav.gravferd.sak.kjerne.oppgave.Behandlingstema
 import no.nav.gravferd.sak.kjerne.oppgave.Behandlingstype

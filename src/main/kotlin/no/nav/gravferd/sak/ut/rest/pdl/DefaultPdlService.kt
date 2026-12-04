@@ -3,8 +3,8 @@ package no.nav.gravferd.sak.ut.rest.pdl
 import no.nav.familie.kontrakter.felles.jsonMapper
 import no.nav.familie.pdl.PdlException
 import no.nav.familie.pdl.PdlHybridKlient
-import no.nav.gravferd.sak.kjerne.feil.Feil
-import no.nav.gravferd.sak.kjerne.feil.IkkeFunnetFeil
+import no.nav.gravferd.sak.common.feil.Feil
+import no.nav.gravferd.sak.common.feil.IkkeFunnetFeil
 import no.nav.gravferd.sak.kjerne.person.PdlService
 import no.nav.gravferd.sak.kjerne.person.Person
 import no.nav.gravferd.sak.ut.rest.pdl.dto.HENT_PERSONOPPLYSNINGER

@@ -1,10 +1,10 @@
 package no.nav.gravferd.sak.inn.rest
 
-import no.nav.gravferd.sak.kjerne.feil.BaseFeil
-import no.nav.gravferd.sak.kjerne.feil.Feil
-import no.nav.gravferd.sak.kjerne.feil.FunksjonellFeil
-import no.nav.gravferd.sak.kjerne.feil.IkkeFunnetFeil
-import no.nav.gravferd.sak.kjerne.feil.ManglerTilgangFeil
+import no.nav.gravferd.sak.common.feil.BaseFeil
+import no.nav.gravferd.sak.common.feil.Feil
+import no.nav.gravferd.sak.common.feil.FunksjonellFeil
+import no.nav.gravferd.sak.common.feil.IkkeFunnetFeil
+import no.nav.gravferd.sak.common.feil.ManglerTilgangFeil
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail

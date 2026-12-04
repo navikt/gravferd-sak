@@ -1,7 +1,7 @@
 package no.nav.gravferd.sak.fake
 
-import no.nav.gravferd.sak.kjerne.feil.Feil
-import no.nav.gravferd.sak.kjerne.feil.IkkeFunnetFeil
+import no.nav.gravferd.sak.common.feil.Feil
+import no.nav.gravferd.sak.common.feil.IkkeFunnetFeil
 import no.nav.gravferd.sak.kjerne.oppgave.Oppgave
 import no.nav.gravferd.sak.kjerne.oppgave.OppgaveService
 import no.nav.gravferd.sak.kjerne.oppgave.OppgaveVersjonskonfliktFeil

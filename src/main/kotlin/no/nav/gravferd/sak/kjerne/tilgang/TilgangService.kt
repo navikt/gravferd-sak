@@ -1,6 +1,6 @@
 package no.nav.gravferd.sak.kjerne.tilgang
 
-import no.nav.gravferd.sak.kjerne.feil.ManglerTilgangFeil
+import no.nav.gravferd.sak.common.feil.ManglerTilgangFeil
 import no.nav.gravferd.sak.kjerne.tilgang.Rolle.BESLUTTER
 import no.nav.gravferd.sak.kjerne.tilgang.Rolle.FORVALTER
 import no.nav.gravferd.sak.kjerne.tilgang.Rolle.SAKSBEHANDLER

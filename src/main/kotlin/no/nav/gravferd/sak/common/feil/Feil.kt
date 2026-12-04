@@ -1,4 +1,4 @@
-package no.nav.gravferd.sak.kjerne.feil
+package no.nav.gravferd.sak.common.feil
 
 sealed class BaseFeil(
     val melding: String,
