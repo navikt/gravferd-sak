@@ -31,4 +31,9 @@ class FakeConfig {
     @Primary
     @Profile("mock-pdl")
     fun fakePdlService(): FakePdlService = FakePdlService()
+
+    @Bean
+    @Primary
+    @Profile("mock-saf")
+    fun fakeSafService(): FakeSafService = FakeSafService()
 }
