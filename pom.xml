@@ -23,7 +23,7 @@
         <revision>1</revision>
         <sha1/>
         <changelist>-SNAPSHOT</changelist>
-        <felles.version>4.20261203122333_ffa7745</felles.version>
+        <felles.version>4.20261204101615_9511bdb</felles.version>
         <graphql-kotlin.version>11.0.0</graphql-kotlin.version>
         <prosessering.version>2.20261102130928_50eba5f</prosessering.version>
         <felles-kontrakter.version>4.0_20261130085732_6191abd</felles-kontrakter.version>

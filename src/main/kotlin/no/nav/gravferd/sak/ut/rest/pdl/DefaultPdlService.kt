@@ -1,12 +1,13 @@
 package no.nav.gravferd.sak.ut.rest.pdl
 
+import no.nav.familie.felles.klient.KlientException
 import no.nav.familie.kontrakter.felles.jsonMapper
-import no.nav.familie.pdl.PdlException
 import no.nav.familie.pdl.PdlHybridKlient
 import no.nav.gravferd.sak.common.feil.Feil
 import no.nav.gravferd.sak.common.feil.IkkeFunnetFeil
 import no.nav.gravferd.sak.kjerne.person.PdlService
 import no.nav.gravferd.sak.kjerne.person.Person
+import no.nav.gravferd.sak.ut.rest.common.håndterKlientException
 import no.nav.gravferd.sak.ut.rest.pdl.dto.HENT_PERSONOPPLYSNINGER
 import no.nav.gravferd.sak.ut.rest.pdl.dto.HentPersonopplysninger.Result
 import no.nav.gravferd.sak.ut.rest.pdl.dto.HentPersonopplysninger.Variables
@@ -25,12 +26,14 @@ class DefaultPdlService(
                 pdlHybridKlient
                     .hent<Result>(HENT_PERSONOPPLYSNINGER, Variables(ident = personident).tilMap())
                     .person
-            } catch (feil: PdlException) {
-                if (feil.errors.any { it.extensions?.code == "not_found" }) {
-                    throw IkkeFunnetFeil("Fant ikke person i PDL")
-                }
-                throw feil
-            } ?: throw Feil("Svar fra PDL mangler person")
+            } catch (feil: KlientException) {
+                håndterKlientException(
+                    exception = feil,
+                    tjeneste = "PDL",
+                    operasjon = "hente person",
+                    ikkeFunnetMelding = "Fant ikke person i PDL",
+                )
+            } ?: throw IkkeFunnetFeil("Fant ikke person i PDL")
 
         return tilPerson(pdlPerson)
     }
