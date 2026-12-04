@@ -1,6 +1,6 @@
 package no.nav.gravferd.sak.fake
 
-import no.nav.gravferd.sak.kjerne.feil.IkkeFunnetFeil
+import no.nav.gravferd.sak.common.feil.IkkeFunnetFeil
 import no.nav.gravferd.sak.kjerne.person.PdlService
 import no.nav.gravferd.sak.kjerne.person.Person
 

@@ -1,7 +1,7 @@
 package no.nav.gravferd.sak.kjerne.fagsak
 
+import no.nav.gravferd.sak.common.feil.IkkeFunnetFeil
 import no.nav.gravferd.sak.fake.FakeFagsakRepository
-import no.nav.gravferd.sak.kjerne.feil.IkkeFunnetFeil
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowable
 import org.junit.jupiter.api.Test

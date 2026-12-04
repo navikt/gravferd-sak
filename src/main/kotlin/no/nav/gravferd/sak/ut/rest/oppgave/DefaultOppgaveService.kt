@@ -7,8 +7,8 @@ import no.nav.familie.oppgave.modell.OpprettOppgaveRequest
 import no.nav.familie.oppgave.modell.PatchFelt
 import no.nav.familie.oppgave.modell.PatchOppgaveRequest
 import no.nav.familie.oppgave.modell.Prioritet
-import no.nav.gravferd.sak.kjerne.feil.Feil
-import no.nav.gravferd.sak.kjerne.feil.IkkeFunnetFeil
+import no.nav.gravferd.sak.common.feil.Feil
+import no.nav.gravferd.sak.common.feil.IkkeFunnetFeil
 import no.nav.gravferd.sak.kjerne.oppgave.Oppgave
 import no.nav.gravferd.sak.kjerne.oppgave.OppgaveService
 import no.nav.gravferd.sak.kjerne.oppgave.OppgaveVersjonskonfliktFeil

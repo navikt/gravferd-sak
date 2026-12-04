@@ -1,9 +1,11 @@
 package no.nav.gravferd.sak.ut.rest.pdl
 
-import no.nav.familie.pdl.PdlException
+import no.nav.familie.felles.klient.retry.RetryKlientProperties
 import no.nav.familie.pdl.PdlHybridKlient
-import no.nav.gravferd.sak.kjerne.feil.Feil
-import no.nav.gravferd.sak.kjerne.feil.IkkeFunnetFeil
+import no.nav.gravferd.sak.common.feil.BaseFeil
+import no.nav.gravferd.sak.common.feil.Feil
+import no.nav.gravferd.sak.common.feil.IkkeFunnetFeil
+import no.nav.gravferd.sak.common.feil.ManglerTilgangFeil
 import no.nav.gravferd.sak.kjerne.person.Person
 import no.nav.gravferd.sak.ut.rest.pdl.dto.HENT_PERSONOPPLYSNINGER
 import org.assertj.core.api.Assertions.assertThat
@@ -13,20 +15,28 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.Arguments
 import org.junit.jupiter.params.provider.MethodSource
+import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.test.web.client.MockRestServiceServer
 import org.springframework.test.web.client.match.MockRestRequestMatchers.header
 import org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath
 import org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo
+import org.springframework.test.web.client.response.MockRestResponseCreators.withStatus
 import org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess
 import org.springframework.web.client.RestClient
-import java.net.URI.create
+import java.net.URI
 import java.time.LocalDate
 
 class DefaultPdlServiceTest {
     private val builder = RestClient.builder()
     private val server = MockRestServiceServer.bindTo(builder).build()
-    private val klient = PdlHybridKlient(create("https://pdl.test"), builder.build(), "behandlingsnummer")
+    private val klient =
+        PdlHybridKlient(
+            URI.create("https://pdl.test"),
+            builder.build(),
+            "behandlingsnummer",
+            RetryKlientProperties(enabled = false),
+        )
     private val pdlService = DefaultPdlService(klient)
 
     @AfterEach
@@ -96,15 +106,58 @@ class DefaultPdlServiceTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("notFoundSvar")
-    fun `kaster IkkeFunnetFeil når svaret inneholder not_found`(
+    @MethodSource("httpFeilSvar")
+    fun `oversetter HTTP-feil uten å lekke klientdetaljer`(
         beskrivelse: String,
-        pdlSvar: String,
+        status: Int,
+        forventetFeiltype: Class<out BaseFeil>,
+        forventetMelding: String,
     ) {
+        // Arrange
+        val sensitivVerdi = "HTTP_BODY_MARKER_$status"
+        server
+            .expect(requestTo("https://pdl.test/graphql"))
+            .andRespond(withStatus(HttpStatus.valueOf(status)).body(sensitivVerdi).contentType(MediaType.APPLICATION_JSON))
+
+        // Act
+        val feil = assertThrows(BaseFeil::class.java) { pdlService.hentPerson("ident") }
+
+        // Assert
+        assertIngenSensitiveFeildetaljer(feil, forventetFeiltype, forventetMelding, sensitivVerdi)
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("graphqlFeilSvar")
+    fun `oversetter GraphQL-feil uten å lekke klientdetaljer`(
+        beskrivelse: String,
+        graphqlKode: String,
+        forventetFeiltype: Class<out BaseFeil>,
+        forventetMelding: String,
+    ) {
+        // Arrange
+        val sensitivVerdi = "GRAPHQL_ERROR_MARKER_$graphqlKode"
+        server
+            .expect(requestTo("https://pdl.test/graphql"))
+            .andRespond(
+                withSuccess(
+                    """{"data":{"person":null},"errors":[{"message":"$sensitivVerdi","extensions":{"code":"$graphqlKode"}}]}""",
+                    MediaType.APPLICATION_JSON,
+                ),
+            )
+
+        // Act
+        val feil = assertThrows(BaseFeil::class.java) { pdlService.hentPerson("ident") }
+
+        // Assert
+        assertIngenSensitiveFeildetaljer(feil, forventetFeiltype, forventetMelding, sensitivVerdi)
+    }
+
+    @Test
+    fun `kaster IkkeFunnetFeil når person mangler`() {
         // Arrange
         server
             .expect(requestTo("https://pdl.test/graphql"))
-            .andRespond(withSuccess(pdlSvar, MediaType.APPLICATION_JSON))
+            .andRespond(withSuccess("""{"data":{"person":null}}""", MediaType.APPLICATION_JSON))
 
         // Act
         val feil = assertThrows(IkkeFunnetFeil::class.java) { pdlService.hentPerson("ident") }
@@ -114,41 +167,22 @@ class DefaultPdlServiceTest {
     }
 
     @Test
-    fun `kaster PdlException videre når ingen feil er not_found`() {
+    fun `kaster Feil når navn mangler`() {
         // Arrange
         server
             .expect(requestTo("https://pdl.test/graphql"))
             .andRespond(
                 withSuccess(
-                    """{"data":{"person":null},"errors":[{"message":"Ikke tilgang","extensions":{"code":"unauthorized"}}]}""",
+                    """{"data":{"person":{"navn":[],"foedselsdato":[],"doedsfall":[]}}}""",
                     MediaType.APPLICATION_JSON,
                 ),
             )
 
         // Act
-        val feil = assertThrows(PdlException::class.java) { pdlService.hentPerson("ident") }
+        val feil = assertThrows(Feil::class.java) { pdlService.hentPerson("ident") }
 
         // Assert
-        assertThat(feil.errors.map { it.extensions?.code }).containsExactly("unauthorized")
-    }
-
-    @ParameterizedTest
-    @MethodSource("manglendePersonEllerNavnSvar")
-    fun `kaster Feil når person eller navn mangler uten feil fra PDL`(
-        ident: String,
-        pdlSvar: String,
-        melding: String,
-    ) {
-        // Arrange
-        server
-            .expect(requestTo("https://pdl.test/graphql"))
-            .andRespond(withSuccess(pdlSvar, MediaType.APPLICATION_JSON))
-
-        // Act
-        val feil = assertThrows(Feil::class.java) { pdlService.hentPerson(ident) }
-
-        // Assert
-        assertThat(feil.melding).isEqualTo(melding).doesNotContain(ident)
+        assertThat(feil.melding).isEqualTo("Person i PDL mangler navn").doesNotContain("ident")
     }
 
     @Test
@@ -193,27 +227,47 @@ class DefaultPdlServiceTest {
 
     companion object {
         @JvmStatic
-        fun notFoundSvar(): List<Arguments> =
+        fun httpFeilSvar(): List<Arguments> =
             listOf(
-                Arguments.of(
-                    "en feil",
-                    """{"data":{"person":null},"errors":[{"message":"Fant ikke person","extensions":{"code":"not_found"}}]}""",
-                ),
-                Arguments.of(
-                    "flere feil med not_found sist",
-                    """{"data":{"person":null},"errors":[{"message":"Ikke tilgang","extensions":{"code":"unauthorized"}},{"message":"Fant ikke person","extensions":{"code":"not_found"}}]}""",
-                ),
+                Arguments.of("403", 403, ManglerTilgangFeil::class.java, "Mangler tilgang til PDL"),
+                Arguments.of("404", 404, IkkeFunnetFeil::class.java, "Fant ikke person i PDL"),
+                Arguments.of("400", 400, Feil::class.java, "Kunne ikke hente person fra PDL, HTTP 400."),
+                Arguments.of("401", 401, Feil::class.java, "Kunne ikke hente person fra PDL, HTTP 401."),
+                Arguments.of("500", 500, Feil::class.java, "Kunne ikke hente person fra PDL, HTTP 500."),
+                Arguments.of("502", 502, Feil::class.java, "Kunne ikke hente person fra PDL, HTTP 502."),
+                Arguments.of("503", 503, Feil::class.java, "Kunne ikke hente person fra PDL, HTTP 503."),
+                Arguments.of("504", 504, Feil::class.java, "Kunne ikke hente person fra PDL, HTTP 504."),
             )
 
         @JvmStatic
-        fun manglendePersonEllerNavnSvar(): List<Arguments> =
+        fun graphqlFeilSvar(): List<Arguments> =
             listOf(
-                Arguments.of("test-ident-mangler-person", """{"data":{"person":null}}""", "Svar fra PDL mangler person"),
                 Arguments.of(
-                    "test-ident-mangler-navn",
-                    """{"data":{"person":{"navn":[],"foedselsdato":[],"doedsfall":[]}}}""",
-                    "Person i PDL mangler navn",
+                    "not_found",
+                    "not_found",
+                    IkkeFunnetFeil::class.java,
+                    "Fant ikke person i PDL",
                 ),
+                Arguments.of(
+                    "forbidden (unauthorized)",
+                    "unauthorized",
+                    ManglerTilgangFeil::class.java,
+                    "Mangler tilgang til PDL",
+                ),
+                Arguments.of("ukjent", "ukjent", Feil::class.java, "Kunne ikke hente person fra PDL."),
             )
+    }
+
+    private fun assertIngenSensitiveFeildetaljer(
+        feil: BaseFeil,
+        forventetFeiltype: Class<out BaseFeil>,
+        forventetMelding: String,
+        sensitivVerdi: String,
+    ) {
+        assertThat(feil).isExactlyInstanceOf(forventetFeiltype)
+        assertThat(feil.melding).isEqualTo(forventetMelding)
+        assertThat("${feil.message} ${feil.frontendFeilmelding} ${feil.stackTraceToString()}").doesNotContain(sensitivVerdi)
+        assertThat(feil.cause).isNull()
+        assertThat(feil.suppressed).isEmpty()
     }
 }

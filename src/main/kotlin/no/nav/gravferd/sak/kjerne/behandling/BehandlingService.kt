@@ -1,7 +1,7 @@
 package no.nav.gravferd.sak.kjerne.behandling
 
+import no.nav.gravferd.sak.common.feil.IkkeFunnetFeil
 import no.nav.gravferd.sak.kjerne.fagsak.FagsakService
-import no.nav.gravferd.sak.kjerne.feil.IkkeFunnetFeil
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 
