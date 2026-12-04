@@ -25,6 +25,9 @@ familie:
       pdl:
         url: http://localhost/pdl
         scope: api://test.test.pdl/.default
+      saf:
+        url: http://localhost/saf
+        scope: api://test.test.saf/.default
 
 NAIS_APP_NAME: gravferd-sak
 UNLEASH_SERVER_API_URL: http://localhost/unleash/api/

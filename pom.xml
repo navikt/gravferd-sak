@@ -150,6 +150,10 @@
         </dependency>
         <dependency>
             <groupId>no.nav.familie.felles</groupId>
+            <artifactId>saf-klient</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>no.nav.familie.felles</groupId>
             <artifactId>tilgangsmaskin-klient</artifactId>
         </dependency>
         <dependency>
@@ -312,12 +316,13 @@
 
         <plugins>
             <plugin>
-                <!-- Genererer PDL-DTO-er fra spørringene i src/main/resources/pdl, validert mot PDL-skjemaet -->
+                <!-- Genererer PDL- og SAF-DTO-er fra spørringene, validert mot tilhørende skjemaer -->
                 <groupId>com.expediagroup</groupId>
                 <artifactId>graphql-kotlin-maven-plugin</artifactId>
                 <version>${graphql-kotlin.version}</version>
                 <executions>
                     <execution>
+                        <id>pdl</id>
                         <goals>
                             <goal>generate-client</goal>
                         </goals>
@@ -327,6 +332,18 @@
                             <queryFiles>
                                 <queryFile>${project.basedir}/src/main/resources/pdl/hent-personopplysninger.graphql</queryFile>
                             </queryFiles>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>saf</id>
+                        <goals>
+                            <goal>generate-client</goal>
+                        </goals>
+                        <configuration>
+                            <packageName>no.nav.gravferd.sak.ut.rest.saf.dto</packageName>
+                            <schemaFile>${project.basedir}/src/main/resources/saf/saf-api-schema.graphql</schemaFile>
+                            <useSharedResponseTypes>true</useSharedResponseTypes>
+                            <queryFileDirectory>${project.basedir}/src/main/resources/saf/spørringer</queryFileDirectory>
                         </configuration>
                     </execution>
                 </executions>
