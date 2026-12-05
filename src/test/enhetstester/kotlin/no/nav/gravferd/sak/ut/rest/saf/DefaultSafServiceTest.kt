@@ -211,9 +211,11 @@ class DefaultSafServiceTest {
                 .andRespond(withSuccess("""{"data":{"dokumentoversiktBruker":{}}}""", MediaType.APPLICATION_JSON))
 
             // Act / Assert
-            assertThrows(Exception::class.java) {
-                safService.hentJournalposterForBruker("12345678901")
-            }
+            val feil = assertThrows(Feil::class.java) { safService.hentJournalposterForBruker("12345678901") }
+
+            // Assert
+            assertThat(feil.melding).isEqualTo("Kunne ikke hente journalposter fra SAF.")
+            assertTryggSafFeil(feil)
         }
 
         @Test
