@@ -1,7 +1,7 @@
 package no.nav.gravferd.sak.ut.rest.saf
 
 import no.nav.familie.felles.klient.KlientException
-import no.nav.familie.saf.SafKlient
+import no.nav.familie.saf.SafOboKlient
 import no.nav.gravferd.sak.common.feil.IkkeFunnetFeil
 import no.nav.gravferd.sak.common.tilMap
 import no.nav.gravferd.sak.kjerne.saf.AvsenderMottaker
@@ -32,7 +32,7 @@ import no.nav.gravferd.sak.ut.rest.saf.dto.responses.Journalpost as SafJournalpo
 
 @Component
 class DefaultSafService(
-    private val safKlient: SafKlient,
+    private val safKlient: SafOboKlient,
 ) : SafService {
     override fun hentJournalposterForBruker(personident: String): List<Journalpost> {
         val resultat =
