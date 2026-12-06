@@ -36,4 +36,24 @@ class FakeConfig {
     @Primary
     @Profile("mock-saf")
     fun fakeSafService(): FakeSafService = FakeSafService()
+
+    @Bean
+    @Primary
+    @Profile("mock-oppdrag")
+    fun fakeUtbetalingService(): FakeUtbetalingService = FakeUtbetalingService()
+
+    @Bean
+    @Primary
+    @Profile("mock-oppdrag")
+    fun fakeSimuleringService(): FakeSimuleringService = FakeSimuleringService()
+
+    @Bean
+    @Primary
+    @Profile("mock-oppdrag")
+    fun fakeAvstemmingService(): FakeAvstemmingService = FakeAvstemmingService()
+
+    @Bean
+    @Primary
+    @Profile("mock-oppdrag")
+    fun fakeSamhandlerService(): FakeSamhandlerService = FakeSamhandlerService()
 }

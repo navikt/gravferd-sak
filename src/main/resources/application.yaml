@@ -57,3 +57,5 @@ familie:
     klient:
       pdl:
         behandlingsnummer: B299
+      oppdrag:
+        fagsystem: ITGS

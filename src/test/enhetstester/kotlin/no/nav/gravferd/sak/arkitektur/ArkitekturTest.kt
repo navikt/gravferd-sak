@@ -118,6 +118,17 @@ class ArkitekturTest {
             .check(klasser)
     }
 
+    @Test
+    fun `bare oppdrag-adapter avhenger av oppdrag-klient`() {
+        noClasses()
+            .that()
+            .resideOutsideOfPackages("$ROT.ut.rest.oppdrag..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage("no.nav.familie.oppdragklient..")
+            .check(klasser)
+    }
+
     private companion object {
         const val ROT = "no.nav.gravferd.sak"
 
