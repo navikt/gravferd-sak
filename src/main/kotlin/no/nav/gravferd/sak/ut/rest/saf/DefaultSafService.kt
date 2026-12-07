@@ -21,6 +21,11 @@ import no.nav.gravferd.sak.ut.rest.common.håndterKlientException
 import no.nav.gravferd.sak.ut.rest.saf.dto.HENT_JOURNALPOST
 import no.nav.gravferd.sak.ut.rest.saf.dto.HENT_JOURNALPOSTER_FOR_BRUKER
 import no.nav.gravferd.sak.ut.rest.saf.dto.enums.BrukerIdType
+import no.nav.gravferd.sak.ut.rest.saf.dto.enums.Journalstatus.EKSPEDERT
+import no.nav.gravferd.sak.ut.rest.saf.dto.enums.Journalstatus.FERDIGSTILT
+import no.nav.gravferd.sak.ut.rest.saf.dto.enums.Journalstatus.JOURNALFOERT
+import no.nav.gravferd.sak.ut.rest.saf.dto.enums.Journalstatus.MOTTATT
+import no.nav.gravferd.sak.ut.rest.saf.dto.enums.Journalstatus.UNDER_ARBEID
 import no.nav.gravferd.sak.ut.rest.saf.dto.enums.Tema
 import no.nav.gravferd.sak.ut.rest.saf.dto.inputs.BrukerIdInput
 import org.springframework.stereotype.Component
@@ -43,6 +48,7 @@ class DefaultSafService(
                         brukerId = BrukerIdInput(personident, BrukerIdType.FNR),
                         antall = 1000,
                         tema = listOf(Tema.GRA),
+                        journalstatuser = listOf(FERDIGSTILT, JOURNALFOERT, EKSPEDERT, MOTTATT, UNDER_ARBEID),
                     ).tilMap(),
                 )
             } catch (exception: KlientException) {

@@ -1,12 +1,14 @@
 query HentJournalposterForBruker(
     $brukerId: BrukerIdInput!,
     $antall: Int!,
-    $tema: [Tema]
+    $tema: [Tema],
+    $journalstatuser: [Journalstatus]
 ) {
     dokumentoversiktBruker(
         brukerId: $brukerId,
         foerste: $antall,
-        tema: $tema
+        tema: $tema,
+        journalstatuser: $journalstatuser
     ) {
         journalposter {
             journalpostId

@@ -23,6 +23,7 @@ import no.nav.gravferd.sak.kjerne.saf.Varsel
 import no.nav.gravferd.sak.ut.rest.saf.dto.HENT_JOURNALPOST
 import no.nav.gravferd.sak.ut.rest.saf.dto.HENT_JOURNALPOSTER_FOR_BRUKER
 import org.assertj.core.api.Assertions.assertThat
+import org.hamcrest.Matchers.contains
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Nested
@@ -63,6 +64,11 @@ class DefaultSafServiceTest {
         @Test
         fun `sender riktig query og mapper alle metadatafeltene`() {
             // Arrange
+            val journalstatuserMatcher =
+                jsonPath(
+                    "$.variables.journalstatuser",
+                    contains("FERDIGSTILT", "JOURNALFOERT", "EKSPEDERT", "MOTTATT", "UNDER_ARBEID"),
+                )
             server
                 .expect(requestTo("https://saf.test/graphql"))
                 .andExpect(jsonPath("$.query").value(HENT_JOURNALPOSTER_FOR_BRUKER))
@@ -70,6 +76,7 @@ class DefaultSafServiceTest {
                 .andExpect(jsonPath("$.variables.brukerId.type").value("FNR"))
                 .andExpect(jsonPath("$.variables.antall").value(1000))
                 .andExpect(jsonPath("$.variables.tema[0]").value("GRA"))
+                .andExpect(journalstatuserMatcher)
                 .andExpect(jsonPath("$.variables.journalposttype").doesNotExist())
                 .andExpect(jsonPath("$.variables.journalstatus").doesNotExist())
                 .andRespond(
@@ -139,7 +146,7 @@ class DefaultSafServiceTest {
         }
 
         @Test
-        fun `utelater null journalposter og tåler nullable felt, lister og listeelementer`() {
+        fun `utelater null-elementer, tåler manglende lister og bevarer null bruker og status`() {
             // Arrange
             server
                 .expect(requestTo("https://saf.test/graphql"))
@@ -148,20 +155,14 @@ class DefaultSafServiceTest {
                         """
                         {"data":{"dokumentoversiktBruker":{"journalposter":[null,{
                           "journalpostId":"jp-2",
-                          "journalposttype":null,
                           "journalstatus":null,
-                          "tema":null,
-                          "tittel":null,
-                          "behandlingstema":null,
-                          "sak":null,
                           "bruker":null,
-                          "avsenderMottaker":null,
-                          "journalfoerendeEnhet":null,
-                          "kanal":null,
-                          "utsendingsinfo":null,
                           "dokumenter":[null],
-                          "relevanteDatoer":[null],
-                          "eksternReferanseId":null
+                          "relevanteDatoer":[null]
+                        },{
+                          "journalpostId":"jp-3",
+                          "journalstatus":"JOURNALFOERT",
+                          "bruker":{"id":null,"type":null}
                         }]}}}
                         """.trimIndent(),
                         MediaType.APPLICATION_JSON,
@@ -183,6 +184,23 @@ class DefaultSafServiceTest {
                         behandlingstema = null,
                         sak = null,
                         bruker = null,
+                        avsenderMottaker = null,
+                        journalførendeEnhet = null,
+                        kanal = null,
+                        utsendingsinfo = null,
+                        dokumenter = emptyList(),
+                        relevanteDatoer = emptyList(),
+                        eksternReferanseId = null,
+                    ),
+                    Journalpost(
+                        journalpostId = "jp-3",
+                        journalposttype = null,
+                        journalstatus = "JOURNALFOERT",
+                        tema = null,
+                        tittel = null,
+                        behandlingstema = null,
+                        sak = null,
+                        bruker = Bruker(null, null),
                         avsenderMottaker = null,
                         journalførendeEnhet = null,
                         kanal = null,
