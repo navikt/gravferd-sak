@@ -28,6 +28,9 @@ familie:
       saf:
         url: http://localhost/saf
         scope: api://test.test.saf/.default
+      oppdrag:
+        url: http://localhost/oppdrag
+        scope: api://test.test.oppdrag/.default
 
 NAIS_APP_NAME: gravferd-sak
 UNLEASH_SERVER_API_URL: http://localhost/unleash/api/
