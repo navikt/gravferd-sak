@@ -214,11 +214,16 @@ class DefaultSafServiceTest {
 
         @Test
         fun `returnerer tom liste når SAF finner dokumentoversikt uten journalposter`() {
+            // Arrange
             server
                 .expect(requestTo("https://saf.test/graphql"))
                 .andRespond(withSuccess("""{"data":{"dokumentoversiktBruker":{"journalposter":[]}}}""", MediaType.APPLICATION_JSON))
 
-            assertThat(safService.hentJournalposterForBruker("12345678901")).isEmpty()
+            // Act
+            val journalposter = safService.hentJournalposterForBruker("12345678901")
+
+            // Assert
+            assertThat(journalposter).isEmpty()
         }
 
         @Test
@@ -228,7 +233,7 @@ class DefaultSafServiceTest {
                 .expect(requestTo("https://saf.test/graphql"))
                 .andRespond(withSuccess("""{"data":{"dokumentoversiktBruker":{}}}""", MediaType.APPLICATION_JSON))
 
-            // Act / Assert
+            // Act
             val feil = assertThrows(Feil::class.java) { safService.hentJournalposterForBruker("12345678901") }
 
             // Assert
@@ -243,19 +248,23 @@ class DefaultSafServiceTest {
                 .expect(requestTo("https://saf.test/graphql"))
                 .andRespond(feilRespons(403))
 
-            // Act / Assert
+            // Act
             val feil = assertThrows(ManglerTilgangFeil::class.java) { safService.hentJournalposterForBruker("12345678901") }
 
+            // Assert
             assertThat(feil.melding).isEqualTo("Mangler tilgang til SAF")
             assertTryggSafFeil(feil)
         }
 
         @Test
         fun `oversetter 404 til IkkeFunnetFeil`() {
+            // Arrange
             server.expect(requestTo("https://saf.test/graphql")).andRespond(feilRespons(404))
 
+            // Act
             val feil = assertThrows(IkkeFunnetFeil::class.java) { safService.hentJournalposterForBruker("12345678901") }
 
+            // Assert
             assertThat(feil.melding).isEqualTo("Fant ikke journalposter for bruker i SAF")
             assertTryggSafFeil(feil)
         }
@@ -263,10 +272,13 @@ class DefaultSafServiceTest {
         @ParameterizedTest
         @ValueSource(ints = [400, 401, 409, 500, 502, 503, 504])
         fun `oversetter andre HTTP statuser til generisk Feil`(status: Int) {
+            // Arrange
             server.expect(requestTo("https://saf.test/graphql")).andRespond(feilRespons(status))
 
+            // Act
             val feil = assertThrows(Feil::class.java) { safService.hentJournalposterForBruker("12345678901") }
 
+            // Assert
             assertThat(feil).isExactlyInstanceOf(Feil::class.java)
             assertThat(feil.melding).isEqualTo("Kunne ikke hente journalposter fra SAF, HTTP $status.")
             assertTryggSafFeil(feil)
@@ -274,10 +286,13 @@ class DefaultSafServiceTest {
 
         @Test
         fun `oversetter ukjent GraphQL-feil uten HTTP-status til generisk Feil`() {
+            // Arrange
             server.expect(requestTo("https://saf.test/graphql")).andRespond(graphQlFeilRespons("unknown_code"))
 
+            // Act
             val feil = assertThrows(Feil::class.java) { safService.hentJournalposterForBruker("12345678901") }
 
+            // Assert
             assertThat(feil).isExactlyInstanceOf(Feil::class.java)
             assertThat(feil.melding).isEqualTo("Kunne ikke hente journalposter fra SAF.")
             assertTryggSafFeil(feil)
@@ -285,20 +300,26 @@ class DefaultSafServiceTest {
 
         @Test
         fun `GraphQL not_found gir ikke tom oversikt`() {
+            // Arrange
             server.expect(requestTo("https://saf.test/graphql")).andRespond(graphQlFeilRespons("not_found"))
 
+            // Act
             val feil = assertThrows(IkkeFunnetFeil::class.java) { safService.hentJournalposterForBruker("12345678901") }
 
+            // Assert
             assertThat(feil.melding).isEqualTo("Fant ikke journalposter for bruker i SAF")
             assertTryggSafFeil(feil)
         }
 
         @Test
         fun `GraphQL forbidden oversettes til ManglerTilgangFeil`() {
+            // Arrange
             server.expect(requestTo("https://saf.test/graphql")).andRespond(graphQlFeilRespons("forbidden"))
 
+            // Act
             val feil = assertThrows(ManglerTilgangFeil::class.java) { safService.hentJournalposterForBruker("12345678901") }
 
+            // Assert
             assertThat(feil.melding).isEqualTo("Mangler tilgang til SAF")
             assertTryggSafFeil(feil)
         }
@@ -386,28 +407,35 @@ class DefaultSafServiceTest {
                 .expect(requestTo("https://saf.test/graphql"))
                 .andRespond(withSuccess("""{"data":{"journalpost":null}}""", MediaType.APPLICATION_JSON))
 
-            // Act / Assert
+            // Act
             val feil = assertThrows(IkkeFunnetFeil::class.java) { safService.hentJournalpost("jp-ukjent") }
 
+            // Assert
             assertThat(feil.melding).isEqualTo("Fant ikke journalpost i SAF")
         }
 
         @Test
         fun `oversetter 403 til ManglerTilgangFeil`() {
+            // Arrange
             server.expect(requestTo("https://saf.test/graphql")).andRespond(feilRespons(403))
 
+            // Act
             val feil = assertThrows(ManglerTilgangFeil::class.java) { safService.hentJournalpost("jp-1") }
 
+            // Assert
             assertThat(feil.melding).isEqualTo("Mangler tilgang til SAF")
             assertTryggSafFeil(feil)
         }
 
         @Test
         fun `oversetter 404 til IkkeFunnetFeil`() {
+            // Arrange
             server.expect(requestTo("https://saf.test/graphql")).andRespond(feilRespons(404))
 
+            // Act
             val feil = assertThrows(IkkeFunnetFeil::class.java) { safService.hentJournalpost("jp-1") }
 
+            // Assert
             assertThat(feil.melding).isEqualTo("Fant ikke journalpost i SAF")
             assertTryggSafFeil(feil)
         }
@@ -415,10 +443,13 @@ class DefaultSafServiceTest {
         @ParameterizedTest
         @ValueSource(ints = [400, 401, 409, 500, 502, 503, 504])
         fun `oversetter andre HTTP statuser til generisk Feil`(status: Int) {
+            // Arrange
             server.expect(requestTo("https://saf.test/graphql")).andRespond(feilRespons(status))
 
+            // Act
             val feil = assertThrows(Feil::class.java) { safService.hentJournalpost("jp-1") }
 
+            // Assert
             assertThat(feil).isExactlyInstanceOf(Feil::class.java)
             assertThat(feil.melding).isEqualTo("Kunne ikke hente journalpost fra SAF, HTTP $status.")
             assertTryggSafFeil(feil)
@@ -426,10 +457,13 @@ class DefaultSafServiceTest {
 
         @Test
         fun `oversetter ukjent GraphQL-feil uten HTTP-status til generisk Feil`() {
+            // Arrange
             server.expect(requestTo("https://saf.test/graphql")).andRespond(graphQlFeilRespons("unknown_code"))
 
+            // Act
             val feil = assertThrows(Feil::class.java) { safService.hentJournalpost("jp-1") }
 
+            // Assert
             assertThat(feil).isExactlyInstanceOf(Feil::class.java)
             assertThat(feil.melding).isEqualTo("Kunne ikke hente journalpost fra SAF.")
             assertTryggSafFeil(feil)
@@ -437,20 +471,26 @@ class DefaultSafServiceTest {
 
         @Test
         fun `GraphQL forbidden oversettes til ManglerTilgangFeil`() {
+            // Arrange
             server.expect(requestTo("https://saf.test/graphql")).andRespond(graphQlFeilRespons("forbidden"))
 
+            // Act
             val feil = assertThrows(ManglerTilgangFeil::class.java) { safService.hentJournalpost("jp-1") }
 
+            // Assert
             assertThat(feil.melding).isEqualTo("Mangler tilgang til SAF")
             assertTryggSafFeil(feil)
         }
 
         @Test
         fun `GraphQL not_found oversettes til IkkeFunnetFeil`() {
+            // Arrange
             server.expect(requestTo("https://saf.test/graphql")).andRespond(graphQlFeilRespons("not_found"))
 
+            // Act
             val feil = assertThrows(IkkeFunnetFeil::class.java) { safService.hentJournalpost("jp-1") }
 
+            // Assert
             assertThat(feil.melding).isEqualTo("Fant ikke journalpost i SAF")
             assertTryggSafFeil(feil)
         }
@@ -476,26 +516,32 @@ class DefaultSafServiceTest {
 
         @Test
         fun `oversetter 403 til ManglerTilgangFeil`() {
+            // Arrange
             server
                 .expect(requestTo("https://saf.test/rest/hentdokument/123/456/ARKIV"))
                 .andExpect(method(HttpMethod.GET))
                 .andRespond(feilRespons(403))
 
+            // Act
             val feil = assertThrows(ManglerTilgangFeil::class.java) { safService.hentDokument("123", "456") }
 
+            // Assert
             assertThat(feil.melding).isEqualTo("Mangler tilgang til SAF")
             assertTryggSafFeil(feil)
         }
 
         @Test
         fun `oversetter 404 til IkkeFunnetFeil`() {
+            // Arrange
             server
                 .expect(requestTo("https://saf.test/rest/hentdokument/123/456/ARKIV"))
                 .andExpect(method(HttpMethod.GET))
                 .andRespond(feilRespons(404))
 
+            // Act
             val feil = assertThrows(IkkeFunnetFeil::class.java) { safService.hentDokument("123", "456") }
 
+            // Assert
             assertThat(feil.melding).isEqualTo("Fant ikke dokument i SAF")
             assertTryggSafFeil(feil)
         }
@@ -503,13 +549,16 @@ class DefaultSafServiceTest {
         @ParameterizedTest
         @ValueSource(ints = [400, 401, 409, 500, 502, 503, 504])
         fun `oversetter andre HTTP statuser til generisk Feil`(status: Int) {
+            // Arrange
             server
                 .expect(requestTo("https://saf.test/rest/hentdokument/123/456/ARKIV"))
                 .andExpect(method(HttpMethod.GET))
                 .andRespond(feilRespons(status))
 
+            // Act
             val feil = assertThrows(Feil::class.java) { safService.hentDokument("123", "456") }
 
+            // Assert
             assertThat(feil).isExactlyInstanceOf(Feil::class.java)
             assertThat(feil.melding).isEqualTo("Kunne ikke hente dokument fra SAF, HTTP $status.")
             assertTryggSafFeil(feil)
@@ -519,6 +568,7 @@ class DefaultSafServiceTest {
     @ParameterizedTest
     @EnumSource(SafKall::class)
     fun `skjermer klientfeil pakket inn av SAF-klienten`(kall: SafKall) {
+        // Arrange
         val statuser = listOf(403, 404, 500, null)
         statuser.forEach { status ->
             server
@@ -533,8 +583,10 @@ class DefaultSafServiceTest {
         }
 
         statuser.forEach {
+            // Act
             val feil = assertThrows(BaseFeil::class.java) { kall.utfør(safService) }
 
+            // Assert
             assertThat(feil).isExactlyInstanceOf(Feil::class.java)
             assertThat(feil.melding).isEqualTo("Kunne ikke ${kall.operasjon} fra SAF.")
             assertTryggSafFeil(feil)
