@@ -26,10 +26,31 @@ Backend for saksbehandling av gravferdsstønad. Saksbehandlere bruker løsningen
 ### Bygge og teste
 
 ```shell
-mvn test
+mvn test -Dkotlin.compiler.daemon=false
 ```
 
 Integrasjonstestene bruker Testcontainers, så Docker må kjøre.
+
+### Sjekke og formatere kode
+
+```shell
+# Sjekk formateringen
+mvn antrun:run@ktlint -Dkotlin.compiler.daemon=false
+
+# Formater med ktlint
+mvn antrun:run@ktlint-format -Dkotlin.compiler.daemon=false
+```
+
+### Bruke mise
+
+Med [mise](https://mise.jdx.dev/getting-started.html) og Maven installert kan du installere prosjektets Java-versjon og kjøre kommandoene fra prosjektroten:
+
+```shell
+mise install
+mise run test         # Bygg og kjør tester med mvn verify
+mise run lint:check   # Sjekk formateringen med ktlint
+mise run lint:format  # Formater med ktlint
+```
 
 ### Kjøre lokalt
 

@@ -1,0 +1,14 @@
+[tools]
+java = "25"
+
+[tasks.test]
+description = "Bygg og kjør tester"
+run = "mvn verify -Dkotlin.compiler.daemon=false"
+
+[tasks."lint:check"]
+description = "Sjekk formatering med ktlint"
+run = "mvn antrun:run@ktlint -Dkotlin.compiler.daemon=false"
+
+[tasks."lint:format"]
+description = "Formater med ktlint"
+run = "mvn antrun:run@ktlint-format -Dkotlin.compiler.daemon=false"
