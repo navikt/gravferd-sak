@@ -1,0 +1,9 @@
+schema: saf-api-schema.graphql
+extensions:
+  endpoints:
+    SAF GraphQL Endpoint:
+      url: https://saf-q2.dev-fss-pub.nais.io/graphql
+      headers:
+        user-agent: gravferd-sak
+        Authorization: "Bearer ${SAF_ACCESS_TOKEN}"
+      introspect: false

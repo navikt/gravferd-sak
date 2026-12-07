@@ -4,6 +4,7 @@ import no.nav.gravferd.sak.fake.FakeClockProvider
 import no.nav.gravferd.sak.fake.FakeFeatureToggleService
 import no.nav.gravferd.sak.fake.FakeOppgaveService
 import no.nav.gravferd.sak.fake.FakePdlService
+import no.nav.gravferd.sak.fake.FakeSafService
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Tag
 import org.springframework.beans.factory.annotation.Autowired
@@ -21,6 +22,7 @@ import org.springframework.test.web.servlet.MockMvc
     "mock-feature-toggle",
     "mock-oppgave",
     "mock-pdl",
+    "mock-saf",
 )
 @Tag("integration")
 abstract class AbstractIntegrasjonstest {
@@ -39,11 +41,15 @@ abstract class AbstractIntegrasjonstest {
     @Autowired
     protected lateinit var fakePdlService: FakePdlService
 
+    @Autowired
+    protected lateinit var fakeSafService: FakeSafService
+
     @AfterEach
     fun nullstillFakes() {
         fakeClockProvider.nullstill()
         fakeFeatureToggleService.nullstill()
         fakeOppgaveService.nullstill()
         fakePdlService.nullstill()
+        fakeSafService.nullstill()
     }
 }

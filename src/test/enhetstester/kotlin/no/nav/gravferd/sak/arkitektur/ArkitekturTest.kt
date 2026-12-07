@@ -107,6 +107,17 @@ class ArkitekturTest {
             .check(klasser)
     }
 
+    @Test
+    fun `bare saf-adapter avhenger av saf-klient`() {
+        noClasses()
+            .that()
+            .resideOutsideOfPackages("$ROT.ut.rest.saf..")
+            .should()
+            .dependOnClassesThat()
+            .resideInAnyPackage("no.nav.familie.saf..")
+            .check(klasser)
+    }
+
     private companion object {
         const val ROT = "no.nav.gravferd.sak"
 

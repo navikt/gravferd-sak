@@ -57,6 +57,7 @@ spec:
         - host: gravferd-unleash-api.nav.cloud.nais.io
         - host: oppgave.intern.nav.no
         - host: pdl-api.prod-fss-pub.nais.io
+        - host: saf.intern.nav.no
   replicas:
     min: 1
     max: 2
