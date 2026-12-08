@@ -13,8 +13,6 @@ class DefaultAktørRepository(
     AktørRepository {
     override fun opprett(aktørId: String): Aktør = opprettDbo(AktørDbo(aktørId = aktørId)).tilDomene()
 
-    override fun oppdater(aktør: Aktør): Aktør = oppdaterDbo(AktørDboMapper.tilDbo(aktør)).tilDomene()
-
     override fun hent(aktørId: String): Aktør? = hentDbo(aktørId)?.tilDomene()
 
     private fun AktørDbo.tilDomene() =

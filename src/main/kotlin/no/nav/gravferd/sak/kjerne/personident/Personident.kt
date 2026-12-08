@@ -10,4 +10,6 @@ data class Personident(
     val aktiv: Boolean,
     val gjelderTil: LocalDateTime?,
     override val metadata: Entitetsmetadata,
-) : HarEntitetsmetadata
+) : HarEntitetsmetadata {
+    override fun toString(): String = "Personident(aktiv=$aktiv, gjelderTil=$gjelderTil)"
+}
