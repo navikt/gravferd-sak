@@ -2,15 +2,15 @@ package no.nav.gravferd.sak.ut.db.personident
 
 import no.nav.gravferd.sak.AbstractIntegrasjonstest
 import no.nav.gravferd.sak.fake.FakeClockProvider.Companion.STANDARDTIDSPUNKT
+import no.nav.gravferd.sak.ut.db.aktoer.DefaultAktørRepository
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowable
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.dao.OptimisticLockingFailureException
-import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.jdbc.core.JdbcTemplate
 import java.sql.SQLException
 import java.util.UUID
 
@@ -21,8 +21,8 @@ class DefaultPersonidentRepositoryTest : AbstractIntegrasjonstest() {
     @Autowired
     private lateinit var personidentRepository: DefaultPersonidentRepository
 
-    @AfterEach
-    fun ryddOpp() = SecurityContextHolder.clearContext()
+    @Autowired
+    private lateinit var jdbcTemplate: JdbcTemplate
 
     @Nested
     inner class Opprett {
@@ -64,7 +64,7 @@ class DefaultPersonidentRepositoryTest : AbstractIntegrasjonstest() {
             // Assert
             assertThat(feil).isInstanceOf(DataIntegrityViolationException::class.java)
             assertThat(feil).rootCause().isInstanceOfSatisfying(SQLException::class.java) {
-                assertThat(it.sqlState).isEqualTo("23503")
+                assertThat(it.sqlState).isEqualTo("23503") // foreign_key_violation
             }
         }
 
@@ -83,7 +83,7 @@ class DefaultPersonidentRepositoryTest : AbstractIntegrasjonstest() {
             // Assert
             assertThat(feil).isInstanceOf(DataIntegrityViolationException::class.java)
             assertThat(feil).rootCause().isInstanceOfSatisfying(SQLException::class.java) {
-                assertThat(it.sqlState).isEqualTo("23505")
+                assertThat(it.sqlState).isEqualTo("23505") // unique_violation
             }
         }
     }
@@ -183,9 +183,49 @@ class DefaultPersonidentRepositoryTest : AbstractIntegrasjonstest() {
         }
     }
 
+    @Nested
+    inner class Databaseregler {
+
+        @Test
+        fun `oppdaterer aktørreferansen på personidentene når aktør-ID endres`() {
+            // Arrange
+            val gammelAktørId = opprettAktør()
+            val aktivPersonident = personidentRepository.opprett(nyIdent(), gammelAktørId, aktiv = true, gjelderTil = null)
+            val inaktivPersonident =
+                personidentRepository.opprett(
+                    nyIdent(),
+                    gammelAktørId,
+                    aktiv = false,
+                    gjelderTil = STANDARDTIDSPUNKT,
+                )
+            val nyAktørId = nyAktørId()
+
+            // Act
+            val oppdaterteRader =
+                jdbcTemplate.update(
+                    "UPDATE aktoer SET aktoer_id = ? WHERE aktoer_id = ?",
+                    nyAktørId,
+                    gammelAktørId,
+                )
+            val hentetAktivPersonident = personidentRepository.hent(aktivPersonident.fødselsnummer)
+            val hentetInaktivPersonident = personidentRepository.hent(inaktivPersonident.fødselsnummer)
+
+            // Assert
+            assertThat(oppdaterteRader).isEqualTo(1)
+            assertThat(hentetAktivPersonident?.fødselsnummer).isEqualTo(aktivPersonident.fødselsnummer)
+            assertThat(hentetAktivPersonident?.aktørId).isEqualTo(nyAktørId)
+            assertThat(hentetAktivPersonident?.aktiv).isTrue()
+            assertThat(hentetInaktivPersonident?.fødselsnummer).isEqualTo(inaktivPersonident.fødselsnummer)
+            assertThat(hentetInaktivPersonident?.aktørId).isEqualTo(nyAktørId)
+            assertThat(hentetInaktivPersonident?.aktiv).isFalse()
+            assertThat(aktørRepository.hent(gammelAktørId)).isNull()
+            assertThat(aktørRepository.hent(nyAktørId)).isNotNull()
+        }
+    }
+
     private fun opprettAktør(): String = nyAktørId().also(aktørRepository::opprett)
 
-    private fun nyAktørId() = "syntetisk-aktor-${UUID.randomUUID()}"
+    private fun nyAktørId() = "test-aktor-${UUID.randomUUID()}"
 
-    private fun nyIdent() = "syntetisk-ident-${UUID.randomUUID()}"
+    private fun nyIdent() = "test-ident-${UUID.randomUUID()}"
 }

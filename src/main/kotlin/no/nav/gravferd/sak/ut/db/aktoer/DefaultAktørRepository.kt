@@ -1,4 +1,4 @@
-package no.nav.gravferd.sak.ut.db.personident
+package no.nav.gravferd.sak.ut.db.aktoer
 
 import no.nav.gravferd.sak.kjerne.personident.Aktør
 import no.nav.gravferd.sak.kjerne.personident.AktørRepository

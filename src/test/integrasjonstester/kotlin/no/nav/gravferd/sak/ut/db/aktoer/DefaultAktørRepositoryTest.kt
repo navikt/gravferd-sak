@@ -1,21 +1,16 @@
-package no.nav.gravferd.sak.ut.db.personident
+package no.nav.gravferd.sak.ut.db.aktoer
 
 import no.nav.gravferd.sak.AbstractIntegrasjonstest
 import no.nav.gravferd.sak.fake.FakeClockProvider.Companion.STANDARDTIDSPUNKT
 import org.assertj.core.api.Assertions.assertThat
-import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.security.core.context.SecurityContextHolder
 import java.util.UUID
 
 class DefaultAktørRepositoryTest : AbstractIntegrasjonstest() {
     @Autowired
     private lateinit var aktørRepository: DefaultAktørRepository
-
-    @AfterEach
-    fun ryddOpp() = SecurityContextHolder.clearContext()
 
     @Nested
     inner class Opprett {
@@ -38,5 +33,5 @@ class DefaultAktørRepositoryTest : AbstractIntegrasjonstest() {
         }
     }
 
-    private fun nyAktørId() = "syntetisk-aktor-${UUID.randomUUID()}"
+    private fun nyAktørId() = "test-aktor-${UUID.randomUUID()}"
 }
