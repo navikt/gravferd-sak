@@ -185,7 +185,6 @@ class DefaultPersonidentRepositoryTest : AbstractIntegrasjonstest() {
 
     @Nested
     inner class Databaseregler {
-
         @Test
         fun `oppdaterer aktørreferansen på personidentene når aktør-ID endres`() {
             // Arrange
