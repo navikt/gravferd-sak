@@ -17,7 +17,7 @@
 
     <properties>
         <java.version>25</java.version>
-        <kotlin.version>2.4.21</kotlin.version>
+        <kotlin.version>2.5.0</kotlin.version>
         <kotlin.compiler.languageVersion>2.3</kotlin.compiler.languageVersion>
         <kotlin.compiler.apiVersion>2.3</kotlin.compiler.apiVersion>
         <revision>1</revision>
@@ -28,7 +28,7 @@
         <prosessering.version>2.20261102130928_50eba5f</prosessering.version>
         <felles-kontrakter.version>4.0_20261206141713_20ad168</felles-kontrakter.version>
         <logstash-logback-encoder.version>9.0</logstash-logback-encoder.version>
-        <unleash.version>12.3.2</unleash.version>
+        <unleash.version>12.3.3</unleash.version>
         <ktlint.version>1.8.0</ktlint.version>
         <sonar.organization>navikt</sonar.organization>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
