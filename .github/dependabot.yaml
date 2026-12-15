@@ -12,6 +12,9 @@ updates:
       maven:
         patterns:
           - "*"
+    ignore:
+      # Fjern når CodeQL støtter Kotlin 2.5.0.
+      - dependency-name: "org.jetbrains.kotlin:kotlin-maven-allopen"
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
