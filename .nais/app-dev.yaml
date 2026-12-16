@@ -35,6 +35,7 @@ spec:
   gcp:
     sqlInstances:
       - type: POSTGRES_18 # Endres typen, forsvinner alle data. Se nais.io for oppgradering
+        cascadingDelete: true # Må fjernes
         tier: db-custom-1-3840
         name: gravferd-sak
         diskAutoresize: true
